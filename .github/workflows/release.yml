@@ -1,0 +1,100 @@
+name: Release
+
+# Automatic releases (same model as Shelfwright).
+#   Bump the version (python tools/bump_version.py X.Y.Z), add notes under
+#   "## [Unreleased]" in CHANGELOG.md first, commit, push to main  ->  this workflow:
+#     1. checks pyproject.toml and __init__.py agree on the version,
+#     2. runs the smoke test,
+#     3. builds calibre-author-cleanup-vX.Y.Z.zip (+ wheel and sdist),
+#     4. creates the GitHub Release + tag vX.Y.Z with those attached and the
+#        matching CHANGELOG section as the release notes.
+#   If release vX.Y.Z already exists, nothing happens - so ordinary pushes are safe.
+#   Run it by hand any time from the Actions tab (Release -> Run workflow).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pyproject.toml"
+      - "calibre_author_cleanup/__init__.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write     # create the tag + release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Read and check the version
+        id: v
+        run: |
+          P=$(grep -m1 -E '^version *= *"' pyproject.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          I=$(grep -m1 -E '^__version__ *= *"' calibre_author_cleanup/__init__.py | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ "$P" != "$I" ]; then
+            echo "::error::Version mismatch: pyproject.toml=$P __init__.py=$I - bump both (python tools/bump_version.py X.Y.Z)"; exit 1
+          fi
+          if ! [[ "$P" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version '$P' is not X.Y.Z"; exit 1
+          fi
+          echo "version=$P" >> "$GITHUB_OUTPUT"
+          if gh release view "v$P" >/dev/null 2>&1 || git rev-parse -q --verify "refs/tags/v$P" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$P already exists - nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Will create release v$P"
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.v.outputs.exists == 'false'
+        with:
+          python-version: "3.12"
+
+      - name: Smoke test before releasing
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          pip install rapidfuzz
+          python tests/test_smoke.py
+
+      - name: Release notes from CHANGELOG
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          python tools/changelog_section.py "${{ steps.v.outputs.version }}" > notes.md
+          {
+            echo ""
+            echo "---"
+            echo "**Downloads:** \`calibre-author-cleanup-v*.zip\` (the whole project - opens into a \`calibre-author-cleanup\` folder), plus the Python wheel and sdist."
+          } >> notes.md
+
+      - name: Build wheel, sdist and zip
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          pip install build
+          python -m build
+          # The zip opens into a plain "calibre-author-cleanup" folder (no version in the
+          # folder name; the version lives in the zip's file name). No .git folder inside.
+          git archive --format=zip --prefix="calibre-author-cleanup/" \
+            -o "dist/calibre-author-cleanup-v$V.zip" HEAD
+          ls -l dist
+
+      - name: Create the release
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" dist/*.zip dist/*.whl dist/*.tar.gz \
+            --title "calibre-author-cleanup v$V" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"

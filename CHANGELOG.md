@@ -7,7 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-09-20
+### Added
+
+- `CONTRIBUTING.md`, `SECURITY.md`, a pull request template, and issue
+  templates for bug reports, feature requests, and wrong-match reports.
+
+## [0.1.0] - 2026-12-26
 
 ### Added
 
@@ -28,6 +33,13 @@ and this project uses [Semantic Versioning](https://semver.org/).
   `calibre-author-cleanup` console entry point, MIT license, and
   README covering install, usage, and safety notes (back up
   `metadata.db`, stop the web front-end before `--commit`).
+- Automated releases: bumping the version and pushing to `main` runs a
+  GitHub Actions workflow that checks the versions match, runs the smoke
+  test, builds the wheel, sdist and `calibre-author-cleanup-v<version>.zip`,
+  and publishes a GitHub Release (and tag) using the matching CHANGELOG
+  section as notes. `tools/bump_version.py` updates every version spot and
+  rolls the changelog. A CI workflow runs the tests on every push and PR.
+  See [RELEASING.md](RELEASING.md).
 
 ### Changed
 

@@ -1,4 +1,4 @@
-# Calibre Author Cleanup Plugin
+# calibre-author-cleanup
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.8%2B-blue)
@@ -145,10 +145,18 @@ Raise `--threshold` for fewer, safer suggestions; lower it (and
    `/`, `with`).
 6. Write everything to `author_review.csv` for a human decision.
 
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) (the most useful contribution is a
+real, anonymized list of author names the tool gets wrong) and
+[SECURITY.md](SECURITY.md) for what the tool writes and how to report a
+vulnerability.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for a history of changes.
+See [CHANGELOG.md](CHANGELOG.md) for a history of changes, and
+[RELEASING.md](RELEASING.md) for how releases are cut.

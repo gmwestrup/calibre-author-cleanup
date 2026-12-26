@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: pip install rapidfuzz
+
+      - name: Byte-compile
+        run: python -m py_compile calibre_author_cleanup/cli.py calibre_author_cleanup/__init__.py
+
+      - name: Run smoke test
+        run: python tests/test_smoke.py
+
+      - name: Validate workflows, version consistency and changelog
+        run: |
+          pip install pyyaml
+          python -c "
+          import yaml, glob, re
+          for f in glob.glob('.github/workflows/*.yml'):
+              yaml.safe_load(open(f)); print(f, 'OK')
+          py = re.search(r'^version = \"([^\"]+)\"', open('pyproject.toml').read(), re.M).group(1)
+          init = re.search(r'^__version__ = \"([^\"]+)\"', open('calibre_author_cleanup/__init__.py').read(), re.M).group(1)
+          assert py == init, 'pyproject.toml and __init__.py versions differ'
+          print('version', py, 'matches in both places')
+          "
+          python tools/changelog_section.py "$(grep -m1 '^version' pyproject.toml | sed -E 's/.*\"([^\"]+)\".*/\1/')" > /dev/null
+          echo "CHANGELOG has a section for the current version"
