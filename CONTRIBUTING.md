@@ -38,7 +38,7 @@ a test. A snippet of `author_review.csv` works too.
   earlier case, so please include the name that was wrong plus a name
   that must *not* be grouped.
 - Run `python -m py_compile calibre_author_cleanup/cli.py` before opening
-  a PR. CI runs this plus the smoke test on Python 3.9 and 3.12.
+  a PR. CI runs this plus the smoke test on Python 3.10 and 3.12.
 - Add a line under `## [Unreleased]` in `CHANGELOG.md`. Don't bump the
   version in a PR; releases are cut by the maintainer (see
   [RELEASING.md](RELEASING.md)).

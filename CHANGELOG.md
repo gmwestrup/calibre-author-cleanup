@@ -7,6 +7,10 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- CI now tests on Python 3.10 and 3.12 (was 3.9 and 3.12).
+
 ### Added
 
 - `CONTRIBUTING.md`, `SECURITY.md`, a pull request template, and issue
