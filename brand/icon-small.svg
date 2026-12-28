@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="calibre-author-cleanup"><defs><linearGradient id="bgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14383D"/><stop offset="1" stop-color="#0E292D"/></linearGradient></defs>
+<rect width="256" height="256" rx="58" fill="url(#bgs)"/>
+<rect x="6" y="6" width="244" height="244" rx="52" fill="none" stroke="#E2A23B" stroke-opacity=".35" stroke-width="2"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="20">
+<path d="M36 80H80C116 80 114 128 150 128" stroke="#7FB5B0"/>
+<path d="M36 176H80C116 176 114 128 150 128" stroke="#7FB5B0"/>
+<path d="M36 128H196" stroke="#F4F1EA"/></g>
+<circle cx="200" cy="128" r="35.0" fill="#E2A23B"/>
+<path d="M189 128l8 8 15-17" fill="none" stroke="#0E292D" stroke-width="12.0" stroke-linecap="round" stroke-linejoin="round"/></svg>

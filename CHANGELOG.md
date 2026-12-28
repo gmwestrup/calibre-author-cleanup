@@ -13,6 +13,9 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Logo and icon (`brand/`): app icon in all sizes plus `.ico`, horizontal and
+  stacked logos (light and dark), and a GitHub social-preview banner.
+  The README now shows the logo.
 - `CONTRIBUTING.md`, `SECURITY.md`, a pull request template, and issue
   templates for bug reports, feature requests, and wrong-match reports.
 

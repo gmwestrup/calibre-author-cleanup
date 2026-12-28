@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-horizontal-dark.svg">
+    <img alt="Author Cleanup for Calibre libraries" src="brand/logo-horizontal.svg" width="520">
+  </picture>
+</p>
+
 # calibre-author-cleanup
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
